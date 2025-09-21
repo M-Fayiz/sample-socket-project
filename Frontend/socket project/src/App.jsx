@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ChatApp from './components/Chat'
 
 
 function App() {
@@ -6,7 +7,7 @@ function App() {
 
   return (
     <>
-      <h1>HI</h1>
+      <ChatApp/>
     </>
   )
 }
