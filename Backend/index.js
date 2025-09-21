@@ -2,7 +2,7 @@ import  express  from "express";
 import cors from 'cors'
 import {createServer} from 'http'
 import { Server } from "socket.io";
-import { Socket } from "dgram";
+
 
 const app=express()
 app.use(cors({
@@ -19,17 +19,21 @@ const io=new Server (server,{
   }
 })
 
-
+// create new connection 
 io.on('connection',(socket)=>{
-    console.log('New Client Connected')
-    socket.on('message',(message)=>{
+    console.log('New Client Connected',socket.id)
+
+    // Recieve a message from the client
+    socket.on('send-message',(message,room)=>{
         console.log('msg :',message)
+        if(!room){
 
-        io.emit('message',message)
-    })
+            // send the message to client
+            socket.broadcast.emit('recieve-message',message)
+        }else {
+            socket.to(room).emit('recive-message',message)
+        }
 
-    socket.on('disconnect',()=>{
-        console.log('connection disconnected')
     })
 })
 

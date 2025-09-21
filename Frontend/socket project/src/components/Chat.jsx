@@ -7,10 +7,11 @@ const socket = io("http://localhost:3000");
 function ChatApp() {
   const [messages, setMessages] = useState([]);
   const [messageInput, setMessageInput] = useState("");
+  const [room,setRoom]=useState('')
 
   useEffect(() => {
     
-    socket.on("message", (message) => {
+    socket.on("recieve-message", (message) => {
       setMessages((prevMessages) => [...prevMessages, message]);
     });
 
@@ -23,50 +24,80 @@ function ChatApp() {
   
   const sendMessage = () => {
     if (messageInput.trim() !== "") {
-      socket.emit("message", messageInput);
+      socket.emit("send-message", messageInput);
       setMessageInput("");
     }
   };
-
+  const sendRomm=()=>{
+    if(room.trim()==""){
+      socket.emit("message",messages,room)
+    }
+  }
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <div className="w-full max-w-md p-6 bg-white rounded-lg shadow-lg">
-        <h1 className="text-2xl font-semibold text-center text-gray-800 mb-4">
-          Chat App
-        </h1>
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-100 to-gray-200">
+  <div className="w-full max-w-md p-6 bg-white rounded-2xl shadow-xl border border-gray-200">
+    {/* Header */}
+    <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
+      💬 Chat App
+    </h1>
 
-        <div className="mb-4 h-64 overflow-y-auto bg-gray-50 p-4 rounded-lg border border-gray-200">
-          {messages.length === 0 ? (
-            <p className="text-center text-gray-400">No messages yet</p>
-          ) : (
-            messages.map((message, index) => (
-              <div
-                key={index}
-                className="p-2 my-1 bg-blue-100 text-blue-900 rounded-lg"
-              >
-                {message}
-              </div>
-            ))
-          )}
-        </div>
-
-        <div className="flex items-center space-x-2">
-          <input
-            type="text"
-            value={messageInput}
-            onChange={(e) => setMessageInput(e.target.value)}
-            placeholder="Type your message..."
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <button
-            onClick={sendMessage}
-            className="bg-slate-400 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 focus:outline-none"
+    {/* Messages Section */}
+    <div className="mb-4 h-72 overflow-y-auto bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-inner">
+      {messages.length === 0 ? (
+        <p className="text-center text-gray-400 italic">No messages yet</p>
+      ) : (
+        messages.map((message, index) => (
+          <div
+            key={index}
+            className={`p-3 my-2 max-w-[80%] rounded-xl shadow-sm transition transform hover:scale-[1.02] ${
+              index % 2 === 0
+                ? "bg-blue-500 text-white self-end ml-auto"
+                : "bg-gray-200 text-gray-800 mr-auto"
+            }`}
           >
-            Send
-          </button>
-        </div>
-      </div>
+            {message}
+          </div>
+        ))
+      )}
     </div>
+
+    {/* Input Section */}
+    <div className="">
+
+    <div className="flex items-center space-x-2">
+      <input
+        type="text"
+        value={messageInput}
+        onChange={(e) => setMessageInput(e.target.value)}
+        placeholder="Type your message..."
+        className="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+      />
+      <button
+        onClick={sendMessage}
+        className="bg-blue-500 px-4 py-2 rounded-xl text-white font-medium shadow-md hover:bg-blue-600 active:scale-95 transition"
+      >
+        Send
+      </button>
+    </div>
+    <div className="flex items-center space-x-2">
+      <input
+        type="text"
+        value={room}
+        onChange={(e) => setRoom(e.target.value)}
+        placeholder="Type your message..."
+        className="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+      />
+      <button
+        onClick={sendRomm}
+        className="bg-blue-500 px-4 py-2 rounded-xl text-white font-medium shadow-md hover:bg-blue-600 active:scale-95 transition"
+      >
+        Join
+      </button>
+    </div>
+    </div>
+  </div>
+</div>
+
   );
 }
 
